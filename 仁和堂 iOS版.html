@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="仁和堂">
+<meta name="theme-color" content="#1a1208">
+<title>仁和堂管理系統</title>
+<style>
+:root{
+  --ink:#1a1208;--paper:#faf7f2;--paper2:#f0e8da;
+  --gold:#b8882a;--gl:#e8c97a;
+  --jade:#3a7d60;--jl:#a8d5be;
+  --rust:#8b3a2a;--rl:#e8a090;
+  --ind:#2a3a6b;
+  --panel:#fff;--border:#d8cfc0;--muted:#7a6e5e;
+  --safe-top: env(safe-area-inset-top);
+  --safe-bot: env(safe-area-inset-bottom);
+  --r:14px;--rs:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font-family:-apple-system,'Noto Sans TC',sans-serif;background:var(--paper);color:var(--ink);display:flex;flex-direction:column}
+
+/* ── Top Bar ── */
+.topbar{
+  background:#1a1208;
+  padding-top:var(--safe-top);
+  flex-shrink:0;
+  border-bottom:1px solid rgba(184,136,42,.3);
+  z-index:100;
+}
+.topbar-inner{display:flex;align-items:center;height:52px;padding:0 16px;gap:10px}
+.brand{display:flex;align-items:center;gap:9px}
+.brand-icon{width:28px;height:28px;background:linear-gradient(135deg,var(--gold),var(--gl));border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.brand-name{font-size:15px;font-weight:600;color:var(--gl);letter-spacing:.03em}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.save-badge{font-size:11px;color:var(--jl);background:rgba(58,125,96,.2);border:1px solid rgba(58,125,96,.35);padding:3px 10px;border-radius:12px}
+
+/* ── Bottom Tab Bar ── */
+.tabbar{
+  background:#1a1208;
+  border-top:1px solid rgba(184,136,42,.25);
+  display:flex;
+  flex-shrink:0;
+  padding-bottom:var(--safe-bot);
+}
+.tab{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:8px 4px;gap:3px;border:none;background:transparent;
+  color:rgba(250,247,242,.45);cursor:pointer;transition:color .18s;
+  font-family:-apple-system,sans-serif;
+}
+.tab .tab-icon{font-size:20px;line-height:1}
+.tab .tab-label{font-size:10px;letter-spacing:.02em}
+.tab.active{color:var(--gl)}
+
+/* ── Page Container ── */
+.pages{flex:1;overflow:hidden;position:relative}
+.page{
+  position:absolute;inset:0;overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  padding:16px;
+  display:none;
+}
+.page.active{display:block;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── Section Title ── */
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.sec-title{font-size:19px;font-weight:700;letter-spacing:.01em}
+.sec-sub{font-size:12px;color:var(--muted);margin-top:2px}
+
+/* ── Cards ── */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.stat-card{background:var(--panel);border-radius:var(--r);padding:14px 16px;border:1px solid var(--border);position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.stat-card.gold::before{background:linear-gradient(90deg,var(--gold),var(--gl))}
+.stat-card.jade::before{background:linear-gradient(90deg,var(--jade),var(--jl))}
+.stat-card.rust::before{background:linear-gradient(90deg,var(--rust),var(--rl))}
+.stat-card.ind::before{background:linear-gradient(90deg,var(--ind),#8a9fd0)}
+.stat-icon{font-size:18px;margin-bottom:6px}
+.stat-val{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.stat-lbl{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* ── Panel / Card ── */
+.card{background:var(--panel);border-radius:var(--r);border:1px solid var(--border);overflow:hidden;margin-bottom:12px}
+.card-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--paper2)}
+.card-title{font-size:13px;font-weight:600;letter-spacing:.03em}
+.card-body{padding:14px 16px}
+
+/* ── List Rows ── */
+.list-row{
+  display:flex;align-items:center;gap:12px;
+  padding:13px 16px;border-bottom:1px solid rgba(216,207,192,.5);
+  cursor:pointer;transition:background .15s;
+  active:background:rgba(184,136,42,.06);
+}
+.list-row:last-child{border-bottom:none}
+.list-row:active{background:rgba(184,136,42,.06)}
+.row-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.row-icon.gold{background:rgba(184,136,42,.15)}
+.row-icon.jade{background:rgba(58,125,96,.15)}
+.row-icon.rust{background:rgba(139,58,42,.12)}
+.row-icon.ind{background:rgba(42,58,107,.12)}
+.row-main{flex:1;min-width:0}
+.row-name{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-sub{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-right{text-align:right;flex-shrink:0}
+.row-val{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.row-val.rust{color:var(--rust)}
+.row-val.jade{color:var(--jade)}
+.row-val.gold{color:var(--gold)}
+.row-badge{font-size:10px;color:var(--muted);margin-top:2px}
+.row-chevron{color:var(--border);font-size:14px;margin-left:4px;flex-shrink:0}
+
+/* ── Tags ── */
+.tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500}
+.tag.gold{background:rgba(184,136,42,.12);color:var(--gold);border:1px solid rgba(184,136,42,.3)}
+.tag.jade{background:rgba(58,125,96,.12);color:var(--jade);border:1px solid rgba(58,125,96,.3)}
+.tag.rust{background:rgba(139,58,42,.10);color:var(--rust);border:1px solid rgba(139,58,42,.25)}
+.tag.ind{background:rgba(42,58,107,.10);color:var(--ind);border:1px solid rgba(42,58,107,.25)}
+.tag.muted{background:rgba(122,110,94,.1);color:var(--muted);border:1px solid rgba(122,110,94,.2)}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 18px;border-radius:var(--rs);border:none;cursor:pointer;font-family:-apple-system,sans-serif;font-size:14px;font-weight:500;transition:all .15s;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn-dark{background:var(--ink);color:#fff}
+.btn-gold{background:var(--gold);color:#fff}
+.btn-jade{background:var(--jade);color:#fff}
+.btn-outline{background:transparent;color:var(--ink);border:1.5px solid var(--border)}
+.btn-danger{background:rgba(139,58,42,.1);color:var(--rust);border:1px solid rgba(139,58,42,.2)}
+.btn-full{width:100%;margin-bottom:10px}
+.btn-sm{padding:7px 14px;font-size:13px}
+.btn-xs{padding:4px 10px;font-size:12px}
+.btn-row{display:flex;gap:8px;margin-top:14px}
+
+/* ── FAB ── */
+.fab{
+  position:fixed;right:20px;bottom:calc(70px + var(--safe-bot) + 10px);
+  width:54px;height:54px;border-radius:50%;
+  background:var(--gold);color:#fff;
+  border:none;font-size:24px;cursor:pointer;
+  box-shadow:0 4px 20px rgba(184,136,42,.45);
+  display:flex;align-items:center;justify-content:center;
+  z-index:50;transition:all .2s;
+}
+.fab:active{transform:scale(.93)}
+
+/* ── Sheet / Modal ── */
+.sheet-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:flex-end}
+.sheet-overlay.open{display:flex;animation:overlayIn .2s ease}
+@keyframes overlayIn{from{opacity:0}to{opacity:1}}
+.sheet{
+  background:var(--panel);border-radius:20px 20px 0 0;
+  width:100%;max-height:92vh;
+  display:flex;flex-direction:column;
+  animation:sheetUp .28s ease;
+  padding-bottom:var(--safe-bot);
+}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.sheet-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:10px auto 0}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--border);flex-shrink:0}
+.sheet-title{font-size:16px;font-weight:600}
+.sheet-close{background:rgba(122,110,94,.12);border:none;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.sheet-body{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;padding:16px 20px}
+.sheet-footer{padding:12px 20px;border-top:1px solid var(--border);flex-shrink:0}
+
+/* ── Forms ── */
+.form-section{margin-bottom:20px}
+.form-section-title{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.fg{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.fl{font-size:12px;font-weight:500;color:var(--muted)}
+.fi,.fs,.ft{
+  padding:12px 14px;border:1.5px solid var(--border);border-radius:var(--rs);
+  font-family:-apple-system,sans-serif;font-size:15px;color:var(--ink);
+  background:var(--paper);outline:none;width:100%;
+  -webkit-appearance:none;transition:border-color .18s;
+}
+.fi:focus,.fs:focus,.ft:focus{border-color:var(--gold)}
+.fi[readonly]{background:var(--paper2);color:var(--muted)}
+.ft{resize:none;min-height:80px}
+.fgrid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ── RX (Prescription) ── */
+.rx-row{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid rgba(216,207,192,.4)}
+.rx-row:last-child{border-bottom:none}
+.rx-name{flex:1;font-size:14px;font-weight:500}
+.rx-detail{font-size:12px;color:var(--muted)}
+.rx-cost{font-size:12px;color:var(--rust);font-variant-numeric:tabular-nums;text-align:right}
+.rx-price{font-size:13px;color:var(--jade);font-weight:600;text-align:right}
+
+.rx-sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px;background:rgba(184,136,42,.06);border-radius:var(--r);border:1px solid rgba(184,136,42,.18);margin-top:12px}
+.rxs-item{text-align:center}
+.rxs-lbl{font-size:10px;color:var(--muted);letter-spacing:.04em;margin-bottom:3px}
+.rxs-val{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.rxs-val.cost{color:var(--rust)}.rxs-val.price{color:var(--jade)}.rxs-val.ratio{color:var(--gold)}
+
+/* ── Toast ── */
+.toast{
+  position:fixed;bottom:calc(72px + var(--safe-bot) + 8px);
+  left:50%;transform:translateX(-50%) translateY(20px);
+  background:rgba(26,18,8,.92);color:#fff;
+  padding:10px 20px;border-radius:20px;font-size:13px;
+  white-space:nowrap;z-index:999;opacity:0;transition:all .25s;pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.success{background:rgba(45,110,74,.92)}
+.toast.error{background:rgba(139,58,42,.92)}
+
+/* ── Empty state ── */
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty-icon{font-size:36px;margin-bottom:10px}
+.empty-text{font-size:14px}
+
+/* ── Search bar ── */
+.search-bar{display:flex;align-items:center;background:var(--panel);border:1.5px solid var(--border);border-radius:10px;padding:0 12px;margin-bottom:14px}
+.search-bar input{flex:1;border:none;background:transparent;padding:11px 8px;font-size:15px;outline:none;color:var(--ink)}
+.search-bar .search-icon{color:var(--muted);font-size:16px}
+
+/* ── Alert ── */
+.alert{border-radius:var(--rs);padding:11px 14px;font-size:13px;display:flex;align-items:flex-start;gap:9px;margin-bottom:10px}
+.alert.warn{background:rgba(139,58,42,.07);border:1px solid rgba(139,58,42,.2);color:var(--rust)}
+.alert.info{background:rgba(58,125,96,.07);border:1px solid rgba(58,125,96,.2);color:var(--jade)}
+
+/* ── Loading ── */
+.spin{display:inline-block;width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<!-- Top Bar -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-icon">🏮</div>
+      <div class="brand-name">仁和堂</div>
+    </div>
+    <div class="topbar-right">
+      <div class="save-badge" id="save-badge">✓ 已儲存</div>
+      <button class="btn btn-outline btn-sm" onclick="exportAll()" style="font-size:12px;padding:5px 11px">↓ 備份</button>
+    </div>
+  </div>
+</div>
+
+<!-- Pages -->
+<div class="pages">
+
+  <!-- ══ 總覽 ══ -->
+  <div class="page active" id="page-home">
+    <div class="sec-head">
+      <div><div class="sec-title">今日總覽</div><div class="sec-sub" id="today-date"></div></div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card gold"><div class="stat-icon">💰</div><div class="stat-val" id="s-revenue">—</div><div class="stat-lbl">本月營收</div></div>
+      <div class="stat-card jade"><div class="stat-icon">👥</div><div class="stat-val" id="s-customers">—</div><div class="stat-lbl">客戶總數</div></div>
+      <div class="stat-card rust"><div class="stat-icon">📋</div><div class="stat-val" id="s-rx">—</div><div class="stat-lbl">本月處方</div></div>
+      <div class="stat-card ind"><div class="stat-icon">💊</div><div class="stat-val" id="s-margin">—</div><div class="stat-lbl">平均毛利率</div></div>
+    </div>
+
+    <div id="low-stock-alerts"></div>
+
+    <div class="card">
+      <div class="card-head"><div class="card-title">近期病歷處方</div></div>
+      <div id="home-rx-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div class="card-title">快速操作</div></div>
+      <div class="card-body" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <button class="btn btn-gold btn-full" onclick="navTo('medical');setTimeout(openRxSheet,300)">✍️ 開處方</button>
+        <button class="btn btn-outline btn-full" onclick="navTo('customers');setTimeout(openCustSheet,300)">＋ 新增客戶</button>
+        <button class="btn btn-outline btn-full" onclick="navTo('medicine')">💊 藥材進價</button>
+        <button class="btn btn-outline btn-full" onclick="navTo('finance');setTimeout(openFinSheet,300)">🧾 記帳</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ 藥材資料庫 ══ -->
+  <div class="page" id="page-medicine">
+    <div class="sec-head">
+      <div><div class="sec-title">藥材資料庫</div><div class="sec-sub" id="med-count"></div></div>
+    </div>
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input placeholder="搜尋藥材名稱..." id="med-search" oninput="renderMeds()">
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <div id="med-list"></div>
+    </div>
+  </div>
+
+  <!-- ══ 客戶 ══ -->
+  <div class="page" id="page-customers">
+    <div class="sec-head">
+      <div><div class="sec-title">客戶管理</div><div class="sec-sub" id="cust-count"></div></div>
+    </div>
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input placeholder="搜尋姓名、電話..." id="cust-search" oninput="renderCusts()">
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <div id="cust-list"></div>
+    </div>
+  </div>
+
+  <!-- ══ 病歷處方 ══ -->
+  <div class="page" id="page-medical">
+    <div class="sec-head">
+      <div><div class="sec-title">病歷 / 處方</div><div class="sec-sub" id="rx-count"></div></div>
+    </div>
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input placeholder="搜尋客戶、症狀..." id="rx-search" oninput="renderRxList()">
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <div id="rx-list"></div>
+    </div>
+  </div>
+
+  <!-- ══ 帳務 ══ -->
+  <div class="page" id="page-finance">
+    <div class="sec-head">
+      <div><div class="sec-title">帳務記錄</div><div class="sec-sub" id="fin-summary"></div></div>
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <div id="fin-list"></div>
+    </div>
+  </div>
+
+</div><!-- /pages -->
+
+<!-- Bottom Tab Bar -->
+<div class="tabbar">
+  <button class="tab active" id="tab-home" onclick="navTo('home')">
+    <span class="tab-icon">🏠</span><span class="tab-label">總覽</span>
+  </button>
+  <button class="tab" id="tab-medicine" onclick="navTo('medicine')">
+    <span class="tab-icon">💊</span><span class="tab-label">藥材</span>
+  </button>
+  <button class="tab" id="tab-customers" onclick="navTo('customers')">
+    <span class="tab-icon">👤</span><span class="tab-label">客戶</span>
+  </button>
+  <button class="tab" id="tab-medical" onclick="navTo('medical')">
+    <span class="tab-icon">📋</span><span class="tab-label">病歷</span>
+  </button>
+  <button class="tab" id="tab-finance" onclick="navTo('finance')">
+    <span class="tab-icon">🧾</span><span class="tab-label">帳務</span>
+  </button>
+</div>
+
+<!-- FAB -->
+<button class="fab" id="fab" onclick="onFab()">＋</button>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- ══ SHEET: 藥材新增/編輯 ══ -->
+<div class="sheet-overlay" id="med-sheet">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <div class="sheet-title" id="med-sheet-title">新增藥材</div>
+      <button class="sheet-close" onclick="closeSheet('med-sheet')">✕</button>
+    </div>
+    <div class="sheet-body">
+      <input type="hidden" id="mf-key">
+      <div class="fgrid2">
+        <div class="fg"><label class="fl">藥材名稱 *</label><input class="fi" id="mf-name" placeholder="例：當歸"></div>
+        <div class="fg"><label class="fl">分類</label><input class="fi" id="mf-cat" placeholder="補血活血"></div>
+      </div>
+      <div class="fgrid2">
+        <div class="fg"><label class="fl">進價 ($/kg) *</label><input class="fi" id="mf-price" type="number" inputmode="decimal" placeholder="320" oninput="updateMedPreview()"></div>
+        <div class="fg"><label class="fl">建議倍率</label><input class="fi" id="mf-ratio" type="number" inputmode="decimal" value="1.75" step="0.05" oninput="updateMedPreview()"></div>
+      </div>
+      <div class="fgrid2">
+        <div class="fg"><label class="fl">單位</label><input class="fi" id="mf-unit" value="公克"></div>
+        <div class="fg"><label class="fl">供應商</label><input class="fi" id="mf-supplier" placeholder="廣東中藥行"></div>
+      </div>
+      <div class="fg"><label class="fl">備註</label><input class="fi" id="mf-note" placeholder="炮製方式、等級等"></div>
+      <div class="alert info" id="med-preview" style="margin-top:4px">請輸入進價以預覽成本</div>
+    </div>
+    <div class="sheet-footer">
+      <button class="btn btn-gold btn-full" onclick="saveMed()">💾 儲存藥材</button>
+      <button class="btn btn-danger btn-full" id="med-del-btn" style="display:none" onclick="deleteMed()">刪除此藥材</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SHEET: 客戶新增/編輯 ══ -->
+<div class="sheet-overlay" id="cust-sheet">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <div class="sheet-title" id="cust-sheet-title">新增客戶</div>
+      <button class="sheet-close" onclick="closeSheet('cust-sheet')">✕</button>
+    </div>
+    <div class="sheet-body">
+      <input type="hidden" id="cf-key">
+      <div class="form-section">
+        <div class="form-section-title">基本資料</div>
+        <div class="fgrid2">
+          <div class="fg"><label class="fl">姓名 *</label><input class="fi" id="cf-name" placeholder="姓名"></div>
+          <div class="fg"><label class="fl">電話</label><input class="fi" id="cf-phone" type="tel" placeholder="0912-345-678"></div>
+        </div>
+        <div class="fgrid2">
+          <div class="fg"><label class="fl">性別</label><select class="fs" id="cf-gender"><option>男</option><option>女</option></select></div>
+          <div class="fg"><label class="fl">生日</label><input class="fi" id="cf-birth" type="date"></div>
+        </div>
+        <div class="fg"><label class="fl">會員等級</label>
+          <select class="fs" id="cf-level"><option>一般會員</option><option>VIP銀卡</option><option>VIP金卡</option><option>員工</option></select>
+        </div>
+        <div class="fg"><label class="fl">地址</label><input class="fi" id="cf-addr" placeholder="居住地址"></div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">中醫資料</div>
+        <div class="fg"><label class="fl">中醫體質</label><input class="fi" id="cf-const" placeholder="氣虛、陽虛、血瘀..."></div>
+        <div class="fg"><label class="fl">過敏史</label><input class="fi" id="cf-allergy" placeholder="藥物/食物過敏"></div>
+        <div class="fg"><label class="fl">病史摘要</label><textarea class="ft" id="cf-note" placeholder="主要病史、消費偏好..."></textarea></div>
+      </div>
+    </div>
+    <div class="sheet-footer">
+      <button class="btn btn-gold btn-full" onclick="saveCust()">💾 儲存客戶</button>
+      <button class="btn btn-danger btn-full" id="cust-del-btn" style="display:none" onclick="deleteCust()">刪除此客戶</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SHEET: 病歷/處方 ══ -->
+<div class="sheet-overlay" id="rx-sheet">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <div class="sheet-title" id="rx-sheet-title">新增病歷 / 處方</div>
+      <button class="sheet-close" onclick="closeSheet('rx-sheet')">✕</button>
+    </div>
+    <div class="sheet-body">
+      <input type="hidden" id="rxf-key">
+      <div class="form-section">
+        <div class="form-section-title">基本資料</div>
+        <div class="fgrid2">
+          <div class="fg"><label class="fl">客戶姓名 *</label><input class="fi" id="rxf-name" placeholder="姓名" list="cust-dl"></div>
+          <div class="fg"><label class="fl">就診日期</label><input class="fi" id="rxf-date" type="date"></div>
+        </div>
+        <div class="fg"><label class="fl">主訴症狀</label><input class="fi" id="rxf-chief" placeholder="主要不適症狀"></div>
+        <div class="fgrid2">
+          <div class="fg"><label class="fl">脈象</label><input class="fi" id="rxf-pulse" placeholder="細弱、沉遲..."></div>
+          <div class="fg"><label class="fl">辨證</label><input class="fi" id="rxf-syndrome" placeholder="氣血兩虛..."></div>
+        </div>
+        <div class="fg"><label class="fl">治則</label><input class="fi" id="rxf-principle" placeholder="補氣養血..."></div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">中藥處方</div>
+        <div class="fgrid2">
+          <div class="fg"><label class="fl">處方名稱</label><input class="fi" id="rxf-rxname" placeholder="補中益氣湯加減"></div>
+          <div class="fg"><label class="fl">帖數</label><input class="fi" id="rxf-doses" type="number" inputmode="numeric" value="7" oninput="recalcRx()"></div>
+        </div>
+        <div class="fgrid2">
+          <div class="fg"><label class="fl">目標毛利率 (%)</label><input class="fi" id="rxf-margin" type="number" inputmode="decimal" value="40" oninput="recalcRx()"></div>
+          <div class="fg"><label class="fl">實收金額 ($)</label><input class="fi" id="rxf-paid" type="number" inputmode="decimal" placeholder="留空用建議售價"></div>
+        </div>
+        <!-- RX rows -->
+        <div id="rxf-rows"></div>
+        <button class="btn btn-outline btn-full" onclick="addRxRow()" style="margin-top:8px">＋ 加入藥材</button>
+        <div class="rx-sum" id="rxf-sum">
+          <div class="rxs-item"><div class="rxs-lbl">每帖成本</div><div class="rxs-val cost" id="rs-cper">$0</div></div>
+          <div class="rxs-item"><div class="rxs-lbl">藥材總成本</div><div class="rxs-val cost" id="rs-ctot">$0</div></div>
+          <div class="rxs-item"><div class="rxs-lbl">建議售價</div><div class="rxs-val price" id="rs-price">$0</div></div>
+          <div class="rxs-item"><div class="rxs-lbl">毛利率</div><div class="rxs-val ratio" id="rs-ratio">0%</div></div>
+        </div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">醫囑 / 複診</div>
+        <div class="fg"><label class="fl">服法</label><input class="fi" id="rxf-usage" placeholder="每日一帖，水煎服，早晚各半"></div>
+        <div class="fg"><label class="fl">醫囑</label><textarea class="ft" id="rxf-advice" placeholder="飲食禁忌、生活注意..."></textarea></div>
+        <div class="fg"><label class="fl">複診日期</label><input class="fi" id="rxf-followup" type="date"></div>
+      </div>
+    </div>
+    <div class="sheet-footer">
+      <button class="btn btn-gold btn-full" onclick="saveRx()">💾 儲存病歷</button>
+      <button class="btn btn-danger btn-full" id="rx-del-btn" style="display:none" onclick="deleteRx()">刪除此病歷</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SHEET: 帳務 ══ -->
+<div class="sheet-overlay" id="fin-sheet">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <div class="sheet-title" id="fin-sheet-title">新增帳務</div>
+      <button class="sheet-close" onclick="closeSheet('fin-sheet')">✕</button>
+    </div>
+    <div class="sheet-body">
+      <input type="hidden" id="ff-key">
+      <div class="fgrid2">
+        <div class="fg"><label class="fl">日期</label><input class="fi" id="ff-date" type="date"></div>
+        <div class="fg"><label class="fl">類型</label>
+          <select class="fs" id="ff-type"><option>收款</option><option>付款</option><option>應收</option><option>應付</option></select>
+        </div>
+      </div>
+      <div class="fgrid2">
+        <div class="fg"><label class="fl">對象</label><input class="fi" id="ff-party" placeholder="客戶/供應商名稱"></div>
+        <div class="fg"><label class="fl">金額 ($) *</label><input class="fi" id="ff-amount" type="number" inputmode="decimal" placeholder="0"></div>
+      </div>
+      <div class="fg"><label class="fl">摘要</label><input class="fi" id="ff-desc" placeholder="說明這筆款項..."></div>
+      <div class="fgrid2">
+        <div class="fg"><label class="fl">付款方式</label>
+          <select class="fs" id="ff-method"><option>現金</option><option>轉帳</option><option>Line Pay</option><option>信用卡</option><option>匯款</option></select>
+        </div>
+        <div class="fg"><label class="fl">狀態</label>
+          <select class="fs" id="ff-status"><option>已收</option><option>已付</option><option>待收</option><option>待付</option><option>逾期</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-footer">
+      <button class="btn btn-gold btn-full" onclick="saveFin()">💾 儲存帳務</button>
+      <button class="btn btn-danger btn-full" id="fin-del-btn" style="display:none" onclick="deleteFin()">刪除此記錄</button>
+    </div>
+  </div>
+</div>
+
+<datalist id="cust-dl"></datalist>
+<datalist id="med-dl"></datalist>
+
+<script>
+// ══ DB (localStorage) ═══════════════════════════════════
+const DB = {
+  get(k){ try{ return JSON.parse(localStorage.getItem('rht_'+k)||'[]'); }catch(e){ return []; } },
+  set(k,v){ localStorage.setItem('rht_'+k, JSON.stringify(v)); showSaved(); },
+  medicines(){ return this.get('medicines'); },
+  customers(){ return this.get('customers'); },
+  medicals(){  return this.get('medicals');  },
+  finance(){   return this.get('finance');   },
+};
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function today(){ return new Date().toISOString().split('T')[0]; }
+function showSaved(){ const b=document.getElementById('save-badge'); b.textContent='✓ 已儲存'; b.style.color=''; }
+
+// ══ INIT DATA ════════════════════════════════════════════
+function initData(){
+  if(DB.medicines().length===0){
+    DB.set('medicines',[
+      {id:uid(),name:'當歸',  cat:'補血活血',unit:'公克',price:320, ratio:1.75,supplier:'廣東中藥行', note:''},
+      {id:uid(),name:'黃耆',  cat:'補氣固表',unit:'公克',price:280, ratio:1.75,supplier:'廣東中藥行', note:''},
+      {id:uid(),name:'熟地黃',cat:'滋陰補腎',unit:'公克',price:420, ratio:1.75,supplier:'台灣藥材批發',note:''},
+      {id:uid(),name:'枸杞',  cat:'補肝腎',  unit:'公克',price:180, ratio:1.75,supplier:'廣東中藥行', note:''},
+      {id:uid(),name:'山藥',  cat:'健脾益胃',unit:'公克',price:150, ratio:1.75,supplier:'台灣藥材批發',note:''},
+      {id:uid(),name:'茯苓',  cat:'健脾利濕',unit:'公克',price:200, ratio:1.75,supplier:'廣東中藥行', note:''},
+      {id:uid(),name:'丹蔘',  cat:'活血化瘀',unit:'公克',price:380, ratio:1.75,supplier:'廣東中藥行', note:''},
+      {id:uid(),name:'川芎',  cat:'活血行氣',unit:'公克',price:260, ratio:1.75,supplier:'台灣藥材批發',note:''},
+      {id:uid(),name:'白芍',  cat:'養血柔肝',unit:'公克',price:240, ratio:1.75,supplier:'廣東中藥行', note:''},
+      {id:uid(),name:'甘草',  cat:'調和諸藥',unit:'公克',price:140, ratio:1.75,supplier:'廣東中藥行', note:''},
+      {id:uid(),name:'紅棗',  cat:'補中益氣',unit:'公克',price:120, ratio:1.75,supplier:'本地市場',   note:''},
+      {id:uid(),name:'桂枝',  cat:'溫通經脈',unit:'公克',price:300, ratio:1.75,supplier:'台灣藥材批發',note:''},
+      {id:uid(),name:'陳皮',  cat:'理氣健脾',unit:'公克',price:160, ratio:1.75,supplier:'廣東中藥行', note:''},
+      {id:uid(),name:'半夏',  cat:'燥濕化痰',unit:'公克',price:350, ratio:1.75,supplier:'台灣藥材批發',note:'炮製品'},
+      {id:uid(),name:'黨蔘',  cat:'補中益氣',unit:'公克',price:480, ratio:1.75,supplier:'廣東中藥行', note:''},
+      {id:uid(),name:'麥冬',  cat:'養陰潤肺',unit:'公克',price:520, ratio:1.75,supplier:'台灣藥材批發',note:''},
+      {id:uid(),name:'酸棗仁',cat:'養心安神',unit:'公克',price:680, ratio:1.80,supplier:'廣東中藥行', note:'珍貴藥材'},
+      {id:uid(),name:'石斛',  cat:'益胃生津',unit:'公克',price:1200,ratio:2.00,supplier:'廣東中藥行', note:'高價藥材'},
+      {id:uid(),name:'五味子',cat:'收斂固澀',unit:'公克',price:450, ratio:1.75,supplier:'廣東中藥行', note:''},
+      {id:uid(),name:'龍眼肉',cat:'補心脾',  unit:'公克',price:220, ratio:1.75,supplier:'本地市場',   note:''},
+    ]);
+  }
+  if(DB.customers().length===0){
+    DB.set('customers',[
+      {id:uid(),name:'陳大明',phone:'0912-111-222',gender:'男',level:'VIP金卡',constitution:'氣虛',note:'慢性疲勞3年'},
+      {id:uid(),name:'林美玉',phone:'0923-222-333',gender:'女',level:'VIP銀卡',constitution:'肝腎陰虛',note:'收藏品愛好者'},
+      {id:uid(),name:'王建國',phone:'0934-333-444',gender:'男',level:'一般會員',constitution:'血瘀',note:'頸椎問題'},
+    ]);
+  }
+}
+
+// ══ NAVIGATION ═══════════════════════════════════════════
+let currentPage = 'home';
+function navTo(p){
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(el=>el.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.getElementById('tab-'+p).classList.add('active');
+  currentPage = p;
+  if(p==='home')     renderHome();
+  if(p==='medicine') renderMeds();
+  if(p==='customers')renderCusts();
+  if(p==='medical')  renderRxList();
+  if(p==='finance')  renderFin();
+}
+
+function onFab(){
+  if(currentPage==='home')      { navTo('medical'); setTimeout(openRxSheet,300); }
+  if(currentPage==='medicine')  openMedSheet();
+  if(currentPage==='customers') openCustSheet();
+  if(currentPage==='medical')   openRxSheet();
+  if(currentPage==='finance')   openFinSheet();
+}
+
+// ══ TOAST ════════════════════════════════════════════════
+function toast(msg, type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast show '+(type||'');
+  setTimeout(()=>t.className='toast',2200);
+}
+
+// ══ SHEET ════════════════════════════════════════════════
+function openSheet(id){ document.getElementById(id).classList.add('open'); }
+function closeSheet(id){ document.getElementById(id).classList.remove('open'); }
+
+// ══ HOME ═════════════════════════════════════════════════
+function renderHome(){
+  document.getElementById('today-date').textContent = new Date().toLocaleDateString('zh-TW',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
+  const m = new Date().toISOString().slice(0,7);
+  const fins = DB.finance();
+  const rev = fins.filter(f=>f.date?.startsWith(m)&&f.type==='收款').reduce((s,f)=>s+(parseFloat(f.amount)||0),0);
+  const custs = DB.customers();
+  const rxs = DB.medicals();
+  const thisMonthRx = rxs.filter(r=>r.date?.startsWith(m));
+  const margins = rxs.map(r=>parseFloat(r.margin)).filter(n=>!isNaN(n));
+  const avgMargin = margins.length ? (margins.reduce((a,b)=>a+b,0)/margins.length).toFixed(1)+'%' : '—';
+
+  document.getElementById('s-revenue').textContent = '$'+(rev||0).toLocaleString();
+  document.getElementById('s-customers').textContent = custs.length;
+  document.getElementById('s-rx').textContent = thisMonthRx.length;
+  document.getElementById('s-margin').textContent = avgMargin;
+
+  // Low stock alerts (meds with price updated > 60 days ago - simplified)
+  document.getElementById('low-stock-alerts').innerHTML = '';
+
+  // Recent RX
+  const recent = [...rxs].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,5);
+  document.getElementById('home-rx-list').innerHTML = recent.length===0
+    ? '<div class="empty"><div class="empty-icon">📋</div><div class="empty-text">尚無病歷記錄</div></div>'
+    : recent.map(r=>`
+      <div class="list-row" onclick="editRx('${r.id}')">
+        <div class="row-icon jade">📋</div>
+        <div class="row-main">
+          <div class="row-name">${r.custName||'—'}</div>
+          <div class="row-sub">${r.chief||'—'} · ${r.rxname||''}</div>
+        </div>
+        <div class="row-right">
+          <div class="row-val jade">$${(parseFloat(r.paid)||0).toLocaleString()}</div>
+          <div class="row-badge">${r.date||'—'}</div>
+        </div>
+        <span class="row-chevron">›</span>
+      </div>`).join('');
+}
+
+// ══ MEDICINE ═════════════════════════════════════════════
+function renderMeds(){
+  const q = (document.getElementById('med-search')?.value||'').toLowerCase();
+  const list = DB.medicines().filter(m=>!q||m.name.includes(q)||(m.cat||'').includes(q)||(m.supplier||'').includes(q));
+  document.getElementById('med-count').textContent = `共 ${list.length} 種藥材`;
+  document.getElementById('med-list').innerHTML = list.length===0
+    ? '<div class="empty"><div class="empty-icon">💊</div><div class="empty-text">尚無藥材資料</div></div>'
+    : list.map(m=>{
+        const perG=(m.price/1000).toFixed(3);
+        const sell=(m.price/1000*(m.ratio||1.75)).toFixed(3);
+        return `<div class="list-row" onclick="editMed('${m.id}')">
+          <div class="row-icon gold">🌿</div>
+          <div class="row-main">
+            <div class="row-name">${m.name} <span style="font-size:11px;color:var(--muted)">${m.cat||''}</span></div>
+            <div class="row-sub">${m.supplier||'—'} · 每克成本 $${perG} / 售 $${sell}</div>
+          </div>
+          <div class="row-right">
+            <div class="row-val rust">$${(m.price||0).toLocaleString()}</div>
+            <div class="row-badge">/kg</div>
+          </div>
+          <span class="row-chevron">›</span>
+        </div>`;
+      }).join('');
+  // Datalist
+  document.getElementById('med-dl').innerHTML = list.map(m=>`<option value="${m.name}">`).join('');
+}
+
+function openMedSheet(m){
+  const isEdit = !!m;
+  document.getElementById('med-sheet-title').textContent = isEdit?'編輯藥材':'新增藥材';
+  document.getElementById('mf-key').value = m?.id||'';
+  document.getElementById('mf-name').value = m?.name||'';
+  document.getElementById('mf-cat').value = m?.cat||'';
+  document.getElementById('mf-price').value = m?.price||'';
+  document.getElementById('mf-ratio').value = m?.ratio||'1.75';
+  document.getElementById('mf-unit').value = m?.unit||'公克';
+  document.getElementById('mf-supplier').value = m?.supplier||'';
+  document.getElementById('mf-note').value = m?.note||'';
+  document.getElementById('med-del-btn').style.display = isEdit?'':'none';
+  updateMedPreview();
+  openSheet('med-sheet');
+}
+
+function editMed(id){ openMedSheet(DB.medicines().find(m=>m.id===id)); }
+
+function updateMedPreview(){
+  const price=parseFloat(document.getElementById('mf-price').value)||0;
+  const ratio=parseFloat(document.getElementById('mf-ratio').value)||1.75;
+  const el=document.getElementById('med-preview');
+  if(price>0){
+    el.textContent=`每克成本 $${(price/1000).toFixed(4)} · 建議每克售價 $${(price/1000*ratio).toFixed(4)} · 毛利率約 ${((1-1/ratio)*100).toFixed(1)}%`;
+  } else {
+    el.textContent='請輸入進價以預覽成本';
+  }
+}
+
+function saveMed(){
+  const name=document.getElementById('mf-name').value.trim();
+  const price=parseFloat(document.getElementById('mf-price').value);
+  if(!name){ toast('請填寫藥材名稱','error'); return; }
+  if(!price){ toast('請填寫進價','error'); return; }
+  const key=document.getElementById('mf-key').value;
+  const rec={id:key||uid(),name,cat:document.getElementById('mf-cat').value,unit:document.getElementById('mf-unit').value||'公克',price,ratio:parseFloat(document.getElementById('mf-ratio').value)||1.75,supplier:document.getElementById('mf-supplier').value,note:document.getElementById('mf-note').value,updated:today()};
+  const list=DB.medicines();
+  if(key){ const i=list.findIndex(m=>m.id===key); if(i>=0)list[i]=rec; else list.push(rec); }
+  else list.push(rec);
+  DB.set('medicines',list);
+  closeSheet('med-sheet');
+  renderMeds();
+  toast('✅ 藥材已儲存','success');
+}
+
+function deleteMed(){
+  const key=document.getElementById('mf-key').value;
+  if(!key||!confirm('確定刪除此藥材？'))return;
+  DB.set('medicines',DB.medicines().filter(m=>m.id!==key));
+  closeSheet('med-sheet');
+  renderMeds();
+  toast('已刪除');
+}
+
+// ══ CUSTOMERS ════════════════════════════════════════════
+const levelColor={'VIP金卡':'gold','VIP銀卡':'ind','一般會員':'muted','員工':'jade'};
+
+function renderCusts(){
+  const q=(document.getElementById('cust-search')?.value||'').toLowerCase();
+  const list=DB.customers().filter(c=>!q||c.name.includes(q)||(c.phone||'').includes(q)||(c.constitution||'').includes(q));
+  document.getElementById('cust-count').textContent=`共 ${list.length} 位客戶`;
+  document.getElementById('cust-list').innerHTML=list.length===0
+    ?'<div class="empty"><div class="empty-icon">👤</div><div class="empty-text">尚無客戶資料</div></div>'
+    :list.map(c=>`<div class="list-row" onclick="editCust('${c.id}')">
+        <div class="row-icon ${levelColor[c.level]||'muted'}">👤</div>
+        <div class="row-main">
+          <div class="row-name">${c.name} <span class="tag ${levelColor[c.level]||'muted'}" style="margin-left:4px">${c.level||'一般'}</span></div>
+          <div class="row-sub">${c.phone||'—'} · ${c.constitution||'未填'}</div>
+        </div>
+        <span class="row-chevron">›</span>
+      </div>`).join('');
+  document.getElementById('cust-dl').innerHTML=list.map(c=>`<option value="${c.name}">`).join('');
+}
+
+function openCustSheet(c){
+  const isEdit=!!c;
+  document.getElementById('cust-sheet-title').textContent=isEdit?'編輯客戶':'新增客戶';
+  document.getElementById('cf-key').value=c?.id||'';
+  document.getElementById('cf-name').value=c?.name||'';
+  document.getElementById('cf-phone').value=c?.phone||'';
+  document.getElementById('cf-gender').value=c?.gender||'男';
+  document.getElementById('cf-birth').value=c?.birth||'';
+  document.getElementById('cf-level').value=c?.level||'一般會員';
+  document.getElementById('cf-addr').value=c?.addr||'';
+  document.getElementById('cf-const').value=c?.constitution||'';
+  document.getElementById('cf-allergy').value=c?.allergy||'';
+  document.getElementById('cf-note').value=c?.note||'';
+  document.getElementById('cust-del-btn').style.display=isEdit?'':'none';
+  openSheet('cust-sheet');
+}
+
+function editCust(id){ openCustSheet(DB.customers().find(c=>c.id===id)); }
+
+function saveCust(){
+  const name=document.getElementById('cf-name').value.trim();
+  if(!name){ toast('請填寫姓名','error'); return; }
+  const key=document.getElementById('cf-key').value;
+  const rec={id:key||uid(),name,phone:document.getElementById('cf-phone').value,gender:document.getElementById('cf-gender').value,birth:document.getElementById('cf-birth').value,level:document.getElementById('cf-level').value,addr:document.getElementById('cf-addr').value,constitution:document.getElementById('cf-const').value,allergy:document.getElementById('cf-allergy').value,note:document.getElementById('cf-note').value};
+  const list=DB.customers();
+  if(key){ const i=list.findIndex(c=>c.id===key); if(i>=0)list[i]=rec; else list.push(rec); }
+  else list.push(rec);
+  DB.set('customers',list);
+  closeSheet('cust-sheet');
+  renderCusts();
+  renderHome();
+  toast('✅ 客戶已儲存','success');
+}
+
+function deleteCust(){
+  const key=document.getElementById('cf-key').value;
+  if(!key||!confirm('確定刪除此客戶？'))return;
+  DB.set('customers',DB.customers().filter(c=>c.id!==key));
+  closeSheet('cust-sheet');
+  renderCusts();
+  toast('已刪除');
+}
+
+// ══ PRESCRIPTION ═════════════════════════════════════════
+let rxRows=[];
+
+function openRxSheet(rx){
+  const isEdit=!!rx;
+  rxRows=rx?.meds?JSON.parse(JSON.stringify(rx.meds)):[];
+  document.getElementById('rx-sheet-title').textContent=isEdit?'編輯病歷':'新增病歷 / 處方';
+  document.getElementById('rxf-key').value=rx?.id||'';
+  document.getElementById('rxf-name').value=rx?.custName||'';
+  document.getElementById('rxf-date').value=rx?.date||today();
+  document.getElementById('rxf-chief').value=rx?.chief||'';
+  document.getElementById('rxf-pulse').value=rx?.pulse||'';
+  document.getElementById('rxf-syndrome').value=rx?.syndrome||'';
+  document.getElementById('rxf-principle').value=rx?.principle||'';
+  document.getElementById('rxf-rxname').value=rx?.rxname||'';
+  document.getElementById('rxf-doses').value=rx?.doses||'7';
+  document.getElementById('rxf-margin').value=rx?.targetMargin||'40';
+  document.getElementById('rxf-paid').value=rx?.paid||'';
+  document.getElementById('rxf-usage').value=rx?.usage||'';
+  document.getElementById('rxf-advice').value=rx?.advice||'';
+  document.getElementById('rxf-followup').value=rx?.followup||'';
+  document.getElementById('rx-del-btn').style.display=isEdit?'':'none';
+  if(rxRows.length===0){ rxRows=[{name:'',grams:10,price:''}]; }
+  renderRxRows();
+  recalcRx();
+  openSheet('rx-sheet');
+}
+
+function editRx(id){ openRxSheet(DB.medicals().find(r=>r.id===id)); }
+
+function renderRxRows(){
+  document.getElementById('rxf-rows').innerHTML=rxRows.map((r,i)=>`
+    <div style="display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid rgba(216,207,192,.4)">
+      <div style="flex:2">
+        <input class="fi" value="${r.name||''}" placeholder="藥材名稱" list="med-dl"
+          oninput="rxRows[${i}].name=this.value;fillPrice(${i},this.value);recalcRx()"
+          style="padding:9px 11px;font-size:14px">
+      </div>
+      <div style="flex:1">
+        <input class="fi" type="number" inputmode="decimal" value="${r.grams||10}" placeholder="克"
+          oninput="rxRows[${i}].grams=parseFloat(this.value)||0;recalcRx()"
+          style="padding:9px 11px;font-size:14px">
+      </div>
+      <div style="flex:1">
+        <input class="fi" type="number" inputmode="decimal" value="${r.price||''}" placeholder="$/kg"
+          oninput="rxRows[${i}].price=parseFloat(this.value)||0;recalcRx()"
+          style="padding:9px 11px;font-size:14px">
+      </div>
+      <button onclick="rxRows.splice(${i},1);renderRxRows();recalcRx()"
+        style="background:rgba(139,58,42,.1);border:none;color:var(--rust);border-radius:6px;width:32px;height:32px;font-size:16px;flex-shrink:0">✕</button>
+    </div>`).join('');
+}
+
+function addRxRow(){ rxRows.push({name:'',grams:10,price:''}); renderRxRows(); recalcRx(); }
+
+function fillPrice(i, name){
+  const med=DB.medicines().find(m=>m.name===name);
+  if(med && !rxRows[i].price){ rxRows[i].price=med.price; renderRxRows(); }
+}
+
+function recalcRx(){
+  const doses=parseFloat(document.getElementById('rxf-doses')?.value)||1;
+  const margin=(parseFloat(document.getElementById('rxf-margin')?.value)||40)/100;
+  let cper=0;
+  rxRows.forEach(r=>{ cper+=(r.grams||0)/1000*(r.price||0); });
+  const ctot=cper*doses;
+  const suggest=margin<1?ctot/(1-margin):ctot;
+  document.getElementById('rs-cper').textContent='$'+Math.round(cper);
+  document.getElementById('rs-ctot').textContent='$'+Math.round(ctot);
+  document.getElementById('rs-price').textContent='$'+Math.round(suggest);
+  document.getElementById('rs-ratio').textContent=(margin*100).toFixed(0)+'%';
+}
+
+function saveRx(){
+  const custName=document.getElementById('rxf-name').value.trim();
+  if(!custName){ toast('請填寫客戶姓名','error'); return; }
+  const doses=parseFloat(document.getElementById('rxf-doses').value)||1;
+  const margin=(parseFloat(document.getElementById('rxf-margin').value)||40)/100;
+  let cper=0;
+  rxRows.forEach(r=>{ cper+=(r.grams||0)/1000*(r.price||0); });
+  const ctot=cper*doses;
+  const suggest=margin<1?ctot/(1-margin):ctot;
+  const paid=parseFloat(document.getElementById('rxf-paid').value)||Math.round(suggest);
+  const profitMargin=paid>0&&ctot>0?(((paid-ctot)/paid)*100).toFixed(1):0;
+  const key=document.getElementById('rxf-key').value;
+  const rec={
+    id:key||uid(), custName, date:document.getElementById('rxf-date').value,
+    chief:document.getElementById('rxf-chief').value, pulse:document.getElementById('rxf-pulse').value,
+    syndrome:document.getElementById('rxf-syndrome').value, principle:document.getElementById('rxf-principle').value,
+    rxname:document.getElementById('rxf-rxname').value, doses, targetMargin:margin*100,
+    meds:[...rxRows], cost:Math.round(ctot), suggestPrice:Math.round(suggest),
+    paid, margin:parseFloat(profitMargin),
+    usage:document.getElementById('rxf-usage').value,
+    advice:document.getElementById('rxf-advice').value,
+    followup:document.getElementById('rxf-followup').value,
+  };
+  const list=DB.medicals();
+  if(key){ const i=list.findIndex(r=>r.id===key); if(i>=0)list[i]=rec; else list.push(rec); }
+  else list.push(rec);
+  DB.set('medicals',list);
+  closeSheet('rx-sheet');
+  renderRxList();
+  renderHome();
+  toast('✅ 病歷已儲存','success');
+}
+
+function deleteRx(){
+  const key=document.getElementById('rxf-key').value;
+  if(!key||!confirm('確定刪除此病歷？'))return;
+  DB.set('medicals',DB.medicals().filter(r=>r.id!==key));
+  closeSheet('rx-sheet');
+  renderRxList();
+  toast('已刪除');
+}
+
+function renderRxList(){
+  const q=(document.getElementById('rx-search')?.value||'').toLowerCase();
+  const list=DB.medicals().filter(r=>!q||r.custName?.includes(q)||r.chief?.includes(q)||r.syndrome?.includes(q));
+  const sorted=[...list].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  document.getElementById('rx-count').textContent=`共 ${list.length} 筆病歷`;
+  document.getElementById('rx-list').innerHTML=sorted.length===0
+    ?'<div class="empty"><div class="empty-icon">📋</div><div class="empty-text">尚無病歷記錄</div></div>'
+    :sorted.map(r=>{
+        const mc=r.margin>=40?'jade':r.margin>=30?'gold':'rust';
+        return `<div class="list-row" onclick="editRx('${r.id}')">
+          <div class="row-icon jade">📋</div>
+          <div class="row-main">
+            <div class="row-name">${r.custName||'—'} <span class="tag muted" style="font-size:10px">${r.rxname||''}</span></div>
+            <div class="row-sub">${r.chief||'—'} · ${r.doses||'—'}帖</div>
+          </div>
+          <div class="row-right">
+            <div class="row-val jade">$${(r.paid||0).toLocaleString()}</div>
+            <div class="row-badge"><span class="tag ${mc}" style="font-size:10px">${r.margin?.toFixed(1)||'—'}%</span></div>
+          </div>
+          <span class="row-chevron">›</span>
+        </div>`;
+      }).join('');
+}
+
+// ══ FINANCE ══════════════════════════════════════════════
+function openFinSheet(f){
+  const isEdit=!!f;
+  document.getElementById('fin-sheet-title').textContent=isEdit?'編輯帳務':'新增帳務';
+  document.getElementById('ff-key').value=f?.id||'';
+  document.getElementById('ff-date').value=f?.date||today();
+  document.getElementById('ff-type').value=f?.type||'收款';
+  document.getElementById('ff-party').value=f?.party||'';
+  document.getElementById('ff-amount').value=f?.amount||'';
+  document.getElementById('ff-desc').value=f?.desc||'';
+  document.getElementById('ff-method').value=f?.method||'現金';
+  document.getElementById('ff-status').value=f?.status||'已收';
+  document.getElementById('fin-del-btn').style.display=isEdit?'':'none';
+  openSheet('fin-sheet');
+}
+
+function editFin(id){ openFinSheet(DB.finance().find(f=>f.id===id)); }
+
+function saveFin(){
+  const amount=parseFloat(document.getElementById('ff-amount').value);
+  if(!amount){ toast('請填寫金額','error'); return; }
+  const key=document.getElementById('ff-key').value;
+  const rec={id:key||uid(),date:document.getElementById('ff-date').value,type:document.getElementById('ff-type').value,party:document.getElementById('ff-party').value,amount,desc:document.getElementById('ff-desc').value,method:document.getElementById('ff-method').value,status:document.getElementById('ff-status').value};
+  const list=DB.finance();
+  if(key){ const i=list.findIndex(f=>f.id===key); if(i>=0)list[i]=rec; else list.push(rec); }
+  else list.push(rec);
+  DB.set('finance',list);
+  closeSheet('fin-sheet');
+  renderFin();
+  renderHome();
+  toast('✅ 帳務已儲存','success');
+}
+
+function deleteFin(){
+  const key=document.getElementById('ff-key').value;
+  if(!key||!confirm('確定刪除？'))return;
+  DB.set('finance',DB.finance().filter(f=>f.id!==key));
+  closeSheet('fin-sheet');
+  renderFin();
+  toast('已刪除');
+}
+
+function renderFin(){
+  const list=[...DB.finance()].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const totalIn=list.filter(f=>f.type==='收款').reduce((s,f)=>s+(parseFloat(f.amount)||0),0);
+  const pending=list.filter(f=>f.status==='待收'||f.status==='待付').reduce((s,f)=>s+(parseFloat(f.amount)||0),0);
+  document.getElementById('fin-summary').textContent=`收入 $${totalIn.toLocaleString()} · 待處理 $${pending.toLocaleString()}`;
+  const tc={'收款':'jade','付款':'rust','應收':'gold','應付':'gold'};
+  const sc={'已收':'jade','已付':'jade','待收':'gold','待付':'gold','逾期':'rust'};
+  document.getElementById('fin-list').innerHTML=list.length===0
+    ?'<div class="empty"><div class="empty-icon">🧾</div><div class="empty-text">尚無帳務記錄</div></div>'
+    :list.map(f=>`<div class="list-row" onclick="editFin('${f.id}')">
+        <div class="row-icon ${tc[f.type]||'muted'}">${f.type==='收款'?'💰':f.type==='付款'?'💸':'📄'}</div>
+        <div class="row-main">
+          <div class="row-name">${f.party||'—'} <span class="tag ${sc[f.status]||'muted'}" style="font-size:10px">${f.status}</span></div>
+          <div class="row-sub">${f.desc||'—'} · ${f.method||''}</div>
+        </div>
+        <div class="row-right">
+          <div class="row-val ${tc[f.type]||''}">$${(f.amount||0).toLocaleString()}</div>
+          <div class="row-badge">${f.date||'—'}</div>
+        </div>
+        <span class="row-chevron">›</span>
+      </div>`).join('');
+}
+
+// ══ EXPORT (備份) ═════════════════════════════════════════
+function exportAll(){
+  const data={
+    medicines:DB.medicines(), customers:DB.customers(),
+    medicals:DB.medicals(), finance:DB.finance(),
+    exportedAt: new Date().toISOString()
+  };
+  const json=JSON.stringify(data,null,2);
+  const blob=new Blob([json],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='仁和堂備份_'+today()+'.json';
+  a.click();
+  toast('✅ 備份已下載','success');
+}
+
+// ══ INIT ═════════════════════════════════════════════════
+initData();
+renderHome();
+</script>
+</body>
+</html>
